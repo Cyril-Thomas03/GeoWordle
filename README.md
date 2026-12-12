@@ -8,31 +8,73 @@
 [![CodeFactor](https://www.codefactor.io/repository/github/ppy/osu/badge)](https://www.codefactor.io/repository/github/ppy/osu)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-A clone of Geoguessr using react. GeoWordle is a geography game that uses Google Street View imagery to present players with random locations from around the world. Players have to use visual clues within the images to make educated guesses about where they are on a map.
+A daily geography puzzle that mixes GeoGuessr and Wordle. You're dropped somewhere in the world in Google Street View. Pin your guess on the map. If you're not within 200 km, you get a compass hint pointing toward the answer, plus the distance. You have six guesses.
 
 <p align="center">
   <img src="https://github.com/Cyril-Thomas03/GeoWordle/blob/develop/geo-wordle/src/images/featuresCollage.png" width="800">
 </p>
 
+## Features
+
+- **Daily puzzle**: everyone gets the same location each day (seeded by date), and a new one drops at midnight.
+- **Practice mode**: unlimited random rounds.
+- **Directional hints**: every miss shows an arrow (N, NE, E, …), the distance and a "temperature" (Scorching → Freezing). The map shades a wedge from each miss toward the answer. Arrows follow the map, so a straight line on the map from your pin points at the answer, and they wrap across the date line.
+- **Bonus clues**: the continent unlocks after 3 misses and the country after 5.
+- **Wordle-style board, stats and sharing**: streaks, win %, guess distribution and a spoiler-free emoji summary for your clipboard.
+- **Hard mode** (direction only) and **km / mi** units.
+- Progress is saved in `localStorage`, so a refresh never loses your game.
+- Locations come from 200+ regions with official Street View coverage across every continent. User-uploaded photospheres and indoor panoramas are filtered out.
+
 ## Getting Started
 
-You need to get an API Key and configure the [Google Maps API](https://developers.google.com/maps/documentation/javascript/get-api-key#get-the-api-key) to make the game work.
-
-Download [Node.js](https://nodejs.org/en/download/) if you don't have and make sure you can run `npm` from the terminal.
+You need [Node.js](https://nodejs.org/en/download/) 20+ and a Google Maps API key with the **Maps JavaScript API** enabled ([get one here](https://developers.google.com/maps/documentation/javascript/get-api-key#get-the-api-key)). Enabling the **Geocoding API** as well turns on the country clue and the place name on the results screen. Without it the game still works.
 
 ```bash
-# Clone Project
+# Clone the project
 git clone https://github.com/Cyril-Thomas03/GeoWordle
-cd geo-wordle
+cd GeoWordle/geo-wordle
 
-# Install Dependencies
+# Install dependencies
 npm install
 
-# Run the project
-npm run start
+# Add your API key
+cp .env.example .env.local   # then paste your key into .env.local
+
+# Run the dev server
+npm start
 ```
 
-Open http://localhost:3000 with your browser to see the result.
+Open http://localhost:3000 in your browser.
+
+| Command         | What it does                       |
+| --------------- | ---------------------------------- |
+| `npm start`     | Start the Vite dev server          |
+| `npm run build` | Production build into `dist/`      |
+| `npm test`      | Run the unit tests (Vitest)        |
+
+Because the key ships to the browser, restrict it to your site's domain (HTTP referrer restriction) in the Google Cloud console.
+
+## Project layout
+
+```
+geo-wordle/src
+├── App.jsx                # shell: header, modals, settings & stats
+├── components/
+│   ├── Game.jsx           # one round: Street View + map + hint board
+│   ├── StreetView.jsx     # panorama (no address / road labels)
+│   ├── GuessMap.jsx       # guess map, hint wedges, answer reveal
+│   ├── HintCard.jsx       # latest hint + unlockable clues
+│   ├── GuessGrid.jsx      # Wordle-style guess rows
+│   └── …Modal.jsx         # help, stats, settings, results
+├── hooks/useGame.js       # round state, persistence, location search
+└── lib/
+    ├── geo.js             # distance, map bearing, wedge geometry, tiers
+    ├── regions.js         # Street View coverage regions
+    ├── googleMaps.js      # API loader, location finder, reverse geocode
+    ├── daily.js           # puzzle numbering + seeded RNG
+    ├── storage.js         # localStorage + stats
+    └── share.js           # emoji share text
+```
 
 ## 👏 Contribution
 

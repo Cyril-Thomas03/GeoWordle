@@ -1,3 +1,110 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    --color-ink-950: #070b14;
+    --color-ink-900: #0b1220;
+    --color-ink-850: #0f1729;
+    --color-ink-800: #141d33;
+    --color-ink-700: #1e2a45;
+
+    --animate-flip-in: flip-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    --animate-pop: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1.4) both;
+    --animate-fade-in: fade-in 0.25s ease-out both;
+    --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    --animate-shake: shake 0.4s ease-in-out;
+    --animate-float: float 3s ease-in-out infinite;
+
+    @keyframes flip-in {
+        0% { transform: perspective(600px) rotateX(-90deg); opacity: 0; }
+        60% { transform: perspective(600px) rotateX(12deg); opacity: 1; }
+        100% { transform: perspective(600px) rotateX(0); }
+    }
+    @keyframes pop {
+        0% { transform: scale(0.6); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @keyframes rise {
+        from { transform: translateY(16px) scale(0.98); opacity: 0; }
+        to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20%, 60% { transform: translateX(-6px); }
+        40%, 80% { transform: translateX(6px); }
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+    }
+}
+
+@layer base {
+    html,
+    body,
+    #root {
+        height: 100%;
+    }
+    body {
+        @apply bg-ink-950 font-sans text-slate-100 antialiased;
+        background-image:
+            radial-gradient(60rem 40rem at 10% -10%, rgb(16 185 129 / 0.09), transparent 60%),
+            radial-gradient(50rem 40rem at 110% 10%, rgb(14 165 233 / 0.08), transparent 60%);
+        background-attachment: fixed;
+    }
+    button {
+        cursor: pointer;
+    }
+    button:disabled {
+        cursor: not-allowed;
+    }
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-emerald-400;
+    }
+}
+
+@utility glass {
+    @apply border border-white/[0.07] bg-ink-900/80 backdrop-blur-xl;
+}
+
+@utility text-gradient {
+    @apply bg-gradient-to-r from-emerald-300 via-teal-300 to-sky-400 bg-clip-text text-transparent;
+}
+
+/* Google Maps tweaks */
+.gm-style .gm-style-iw-c {
+    padding: 0 !important;
+}
+.gm-style a[href^='https://maps.google.com/maps'] {
+    opacity: 0.6;
+}
+
+/* Confetti */
+.confetti-piece {
+    position: absolute;
+    top: -10px;
+    width: 8px;
+    height: 14px;
+    border-radius: 2px;
+    opacity: 0;
+    animation: confetti-fall 1.8s cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+}
+@keyframes confetti-fall {
+    0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+    100% { opacity: 0; transform: translate3d(var(--dx), 340px, 0) rotate(var(--rot)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
